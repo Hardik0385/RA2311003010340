@@ -1,31 +1,66 @@
-# Stage 1: Priority Inbox Design
+# Notification System Design
 
-When the campus notification app gets flooded with messages, students miss out on important updates. To fix this, I added a "Priority Inbox" to surface the top `n` most urgent notifications at any given time.
+## Stage 1
 
-### How I Calculate Priority
+### Problem
 
-We have three types of notifications: Placement, Result, and Event. A Placement update is obviously more critical than a general Event. However, an old Placement update shouldn't sit at the top forever.
+The campus notification app was getting flooded with notifications and users were missing important ones. The product manager asked for a **Priority Inbox** — a way to surface the top `n` most urgent notifications at any given time.
 
-I used a simple scoring formula that balances the notification type's weight with how old the notification is:
+### How Priority is Calculated
+
+Each notification has a `Type` (Placement, Result, or Event) and a `Timestamp`. The priority score is based on two things:
+
+1. **Type weight** — Some notifications are inherently more important than others.
+   - Placement → 3
+   - Result → 2
+   - Event → 1
+
+2. **Recency** — A newer notification is more urgent than an older one of the same type.
+
+The final score formula:
+
+```
+score = typeWeight / (1 + hoursElapsed)
+```
+
+This gives higher scores to recent, high-weight notifications and naturally decays over time.
+
+### Implementation
 
 ```typescript
-const typeWeight = {
+type Notification = {
+  ID: string
+  Type: string
+  Message: string
+  Timestamp: string
+}
+
+const typeWeight: Record<string, number> = {
   Placement: 3,
   Result: 2,
   Event: 1,
 }
 
-// score = weight / (1 + hours elapsed since it was posted)
-const hoursAgo = (Date.now() - new Date(item.Timestamp).getTime()) / 3600000;
-const score = weight / (1 + hoursAgo);
+function getPriorityScore(notification: Notification): number {
+  const weight = typeWeight[notification.Type] ?? 1
+  const hoursAgo = (Date.now() - new Date(notification.Timestamp).getTime()) / 3600000
+  return weight / (1 + hoursAgo)
+}
+
+function getTopN(notifications: Notification[], n: number) {
+  return notifications
+    .map(item => ({ ...item, score: getPriorityScore(item) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, n)
+}
 ```
 
-By doing this, recent notifications get a very high score, but that score naturally decays over time.
+### Example Output
 
-### How it works under the hood
+Fetching all notifications from the API, scoring them, and returning the top 10 gives a ranked list where recent Placement notifications appear at the top, followed by Results, and Events further down unless they are very recent.
 
-When the frontend asks for the top `n` priority items, the backend fetches a batch of notifications from the main API. It then runs them all through the scoring function above, sorts them by their score descending, and returns the top `n` results.
+### Trade-offs
 
-**Why I chose this approach:**
-- **No database needed:** I didn't want to spin up a DB just to store scores when we can compute them on the fly.
-- **Always fresh:** Since the score is based on `Date.now()`, the decay happens continuously. A 3-day old placement notification will naturally fall below a brand-new event notification, keeping the inbox relevant.
+- **No database needed** — Scores are computed at request time from the live API response.
+- **Stateless** — The algorithm produces consistent results without storing any state.
+- **Decay is continuous** — Scores change every hour automatically, so the inbox stays fresh.
