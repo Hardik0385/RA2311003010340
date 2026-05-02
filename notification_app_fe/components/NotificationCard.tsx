@@ -43,7 +43,7 @@ export default function NotificationCard({ type, message, timestamp, isNew, scor
       }}
     >
       <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
-        <Box display="flex" alignItems="center" gap={1} mb={0.5}>
+        <Box display="flex" alignItems="center" gap={1} mb={0.5} flexWrap="wrap">
           {isNew && (
             <Box
               sx={{

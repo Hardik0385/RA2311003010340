@@ -1,7 +1,7 @@
 'use client'
 
 import Chip from '@mui/material/Chip'
-import Stack from '@mui/material/Stack'
+import Box from '@mui/material/Box'
 
 const options = ['All', 'Event', 'Result', 'Placement']
 
@@ -12,7 +12,7 @@ type Props = {
 
 export default function FilterBar({ selected, onChange }: Props) {
   return (
-    <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+    <Box display="flex" flexWrap="wrap" gap={1}>
       {options.map(opt => (
         <Chip
           key={opt}
@@ -23,6 +23,6 @@ export default function FilterBar({ selected, onChange }: Props) {
           sx={{ cursor: 'pointer', fontWeight: selected === opt ? 600 : 400 }}
         />
       ))}
-    </Stack>
+    </Box>
   )
 }

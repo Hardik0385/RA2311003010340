@@ -12,8 +12,8 @@ export default function Navbar() {
 
   return (
     <AppBar position="sticky" color="inherit" elevation={0} sx={{ borderBottom: '1px solid #e2e8f0' }}>
-      <Toolbar sx={{ gap: 2 }}>
-        <Typography variant="h6" fontWeight={700} sx={{ flexGrow: 1, color: '#1e293b', cursor: 'pointer' }} onClick={() => router.push('/')}>
+      <Toolbar sx={{ gap: { xs: 1, sm: 2 }, px: { xs: 1, sm: 2 } }}>
+        <Typography variant="h6" fontWeight={700} sx={{ flexGrow: 1, color: '#1e293b', cursor: 'pointer', fontSize: { xs: '1rem', sm: '1.25rem' } }} onClick={() => router.push('/')}>
           CampusNotify
         </Typography>
         <Button
@@ -21,6 +21,7 @@ export default function Navbar() {
           color="inherit"
           variant={path === '/' ? 'outlined' : 'text'}
           onClick={() => router.push('/')}
+          sx={{ minWidth: 'auto', px: { xs: 1, sm: 2 }, fontSize: { xs: '0.75rem', sm: '0.8125rem' } }}
         >
           All
         </Button>
@@ -29,6 +30,7 @@ export default function Navbar() {
           color="primary"
           variant={path === '/priority' ? 'contained' : 'outlined'}
           onClick={() => router.push('/priority')}
+          sx={{ minWidth: 'auto', px: { xs: 1, sm: 2 }, fontSize: { xs: '0.75rem', sm: '0.8125rem' } }}
         >
           Priority Inbox
         </Button>
